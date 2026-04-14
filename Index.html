@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e30613" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SPAR Leads" />
+  <title>SPAR Leads Mobile App</title>
+  <style>
+    :root {
+      --spar-red: #e30613;
+      --spar-red-dark: #b5050f;
+      --spar-green: #00843d;
+      --spar-green-dark: #006b31;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ea;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 24px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(90deg, var(--spar-red) 0%, #ff2230 100%);
+      color: white;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      height: 42px;
+      width: auto;
+      background: white;
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.95;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .install-banner {
+      display: none;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .install-banner.show { display: flex; }
+
+    .page {
+      padding: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card {
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .panel {
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .subtext {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      background: white;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--spar-green);
+      box-shadow: 0 0 0 3px rgba(0, 132, 61, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .button-row, .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .action-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button, .file-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      min-height: 46px;
+    }
+
+    .btn-primary { background: var(--spar-green); color: white; }
+    .btn-primary:hover { background: var(--spar-green-dark); }
+    .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-danger { background: #b91c1c; color: white; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-red { background: var(--spar-red); color: white; }
+    .btn-red:hover { background: var(--spar-red-dark); }
+
+    input[type="file"] { display: none; }
+
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #eef2f6;
+      font-size: 0.8rem;
+      color: #334155;
+      border: 1px solid #dde5ec;
+    }
+
+    .lead-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .lead-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: white;
+    }
+
+    .lead-top {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .lead-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .lead-company {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    .meta div span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-New { background: #fee2e2; color: #991b1b; }
+    .status-In-Progress { background: #fef3c7; color: #92400e; }
+    .status-Qualified { background: #dbeafe; color: #1d4ed8; }
+    .status-Quoted { background: #ede9fe; color: #6d28d9; }
+    .status-Closed-Won { background: #dcfce7; color: #166534; }
+    .status-Closed-Lost { background: #e5e7eb; color: #374151; }
+
+    .priority-High { background: #fee2e2; color: #991b1b; }
+    .priority-Medium { background: #fef3c7; color: #92400e; }
+    .priority-Low { background: #dcfce7; color: #166534; }
+
+    .lead-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 860px) {
+      .stats { grid-template-columns: repeat(5, 1fr); }
+      .page { padding: 20px; }
+      .desktop-grid {
+        display: grid;
+        grid-template-columns: 390px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .action-stack { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img src="SparLogo.png" alt="SPAR Logo" />
+          <div>
+            <h1>SPAR Leads</h1>
+            <p>Mobile sales lead app</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-secondary" type="button" onclick="setView('simple')">Simple Form</button>
+          <button class="btn-red" type="button" onclick="toggleDashboard()" id="dashboardToggleBtn">Open Dashboard</button>
+        </div>
+      </div>
+      <div id="installBanner" class="install-banner">
+        <div>
+          <strong>Install this app</strong><br>
+          <span style="font-size:0.82rem;opacity:0.95;">Add it to your home screen for quick access.</span>
+        </div>
+        <button class="btn-red" id="installBtn" type="button">Install</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section id="dashboardSection">
+        <section class="stats">
+          <div class="card stat-card"><div class="stat-label">Total Leads</div><div class="stat-value" id="statTotal">0</div></div>
+          <div class="card stat-card"><div class="stat-label">Open</div><div class="stat-value" id="statOpen">0</div></div>
+          <div class="card stat-card"><div class="stat-label">Won</div><div class="stat-value" id="statWon">0</div></div>
+          <div class="card stat-card"><div class="stat-label">Due</div><div class="stat-value" id="statDue">0</div></div>
+          <div class="card stat-card"><div class="stat-label">Conversion</div><div class="stat-value" id="statConversion">0%</div></div>
+        </section>
+      </section>
+
+      <div class="desktop-grid">
+        <section class="card panel">
+          <h2 id="formTitle">Simple Lead Capture</h2>
+          <div class="subtext">Quickly capture lead details without the dashboard. You can open the dashboard only when needed.</div>
+
+          <div class="field">
+            <label for="leadOwner">Lead Owner</label>
+            <input id="leadOwner" placeholder="Sales rep or account manager" />
+          </div>
+
+          <div class="field">
+            <label for="contactName">Contact Person</label>
+            <input id="contactName" placeholder="Full name" />
+          </div>
+
+          <div class="field">
+            <label for="company">Store Name</label>
+            <input id="company" placeholder="Store name" />
+          </div>
+
+          <div class="field">
+            <label for="region">Location</label>
+            <input id="region" placeholder="Town, province, or region" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="phone">Phone Number</label>
+              <input id="phone" placeholder="Phone number" inputmode="tel" />
+            </div>
+            <div class="field">
+              <label for="email">Email Address</label>
+              <input id="email" placeholder="Email address" inputmode="email" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="productInterest">Product Interest</label>
+            <select id="productInterest">
+              <option>Q1 PC Scales</option>
+              <option>AI Recognition Scales</option>
+              <option>Meat Slicers</option>
+              <option>Food Processing Equipment</option>
+              <option>Inspection Equipment - Metal Detector / X Ray</option>
+              <option>Automatic Labellers</option>
+              <option>Automatic Wrappers</option>
+              <option>Labels and Consumables</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="notes">Comments or Notes</label>
+            <textarea id="notes" placeholder="Requirements, comments, follow-up notes..."></textarea>
+          </div>
+
+          <div class="button-row">
+            <button class="btn-primary" onclick="saveLead()" id="saveBtn">Save Lead</button>
+            <button class="btn-secondary" onclick="clearForm()">Clear</button>
+          </div>
+          <div class="action-stack">
+            <button class="btn-danger" onclick="deleteCurrentLead()">Delete Selected</button>
+            <button class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+            <label class="file-btn" for="importFile">Import CSV</label>
+            <input id="importFile" type="file" accept=".csv" onchange="importCSV(event)" />
+          </div>
+
+          <div class="footer-note">Data saves automatically on your device.</div>
+        </section>
+
+        <section class="card panel" id="pipelinePanel">
+          <h2>Dashboard and Lead List</h2>
+          <div class="subtext">Open this only when you want to review, search, filter, edit, or export leads.</div>
+
+          <div class="field">
+            <label for="search">Search</label>
+            <input id="search" placeholder="Search contact, store, location, product, notes..." oninput="renderLeads()" />
+          </div>
+
+          <div class="filter-row">
+            <select id="filterProduct" onchange="renderLeads()">
+              <option value="">All Products</option>
+              <option>Q1 PC Scales</option>
+              <option>AI Recognition Scales</option>
+              <option>Meat Slicers</option>
+              <option>Food Processing Equipment</option>
+              <option>Inspection Equipment - Metal Detector / X Ray</option>
+              <option>Automatic Labellers</option>
+              <option>Automatic Wrappers</option>
+              <option>Labels and Consumables</option>
+            </select>
+            <select id="sortBy" onchange="renderLeads()">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="store">Store Name A-Z</option>
+              <option value="owner">Lead Owner A-Z</option>
+            </select>
+          </div>
+
+          <div class="chip-row">
+            <button class="chip" onclick="resetFilters()" type="button">Reset Filters</button>
+            <div class="chip">Simple capture mode</div>
+            <div class="chip">Dashboard on request</div>
+          </div>
+
+          <div id="leadList" class="lead-list" style="margin-top:12px;"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'spar_mobile_leads_simple_v3';
+    let leads = [];
+    let editingId = null;
+    let deferredPrompt = null;
+    let currentView = 'simple';
+
+    function uid() {
+      return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        leads = saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        leads = [];
+      }
+    }
+
+    function getFormData() {
+      return {
+        leadOwner: document.getElementById('leadOwner').value.trim(),
+        contactName: document.getElementById('contactName').value.trim(),
+        company: document.getElementById('company').value.trim(),
+        region: document.getElementById('region').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        productInterest: document.getElementById('productInterest').value,
+        notes: document.getElementById('notes').value.trim()
+      };
+    }
+
+    function setFormData(lead) {
+      document.getElementById('leadOwner').value = lead.leadOwner || '';
+      document.getElementById('contactName').value = lead.contactName || '';
+      document.getElementById('company').value = lead.company || '';
+      document.getElementById('region').value = lead.region || '';
+      document.getElementById('phone').value = lead.phone || '';
+      document.getElementById('email').value = lead.email || '';
+      document.getElementById('productInterest').value = lead.productInterest || 'Q1 PC Scales';
+      document.getElementById('notes').value = lead.notes || '';
+    }
+
+    function clearForm() {
+      editingId = null;
+      document.getElementById('formTitle').textContent = 'Simple Lead Capture';
+      document.getElementById('saveBtn').textContent = 'Save Lead';
+      setFormData({});
+    }
+
+    function validateLead(data) {
+      if (!data.contactName && !data.company) {
+        alert('Please enter at least a contact person or store name.');
+        return false;
+      }
+      return true;
+    }
+
+    function saveLead() {
+      const data = getFormData();
+      if (!validateLead(data)) return;
+
+      if (editingId) {
+        const idx = leads.findIndex(l => l.id === editingId);
+        if (idx !== -1) leads[idx] = { ...leads[idx], ...data, updatedAt: new Date().toISOString() };
+      } else {
+        leads.unshift({
+          id: uid(),
+          ...data,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+      }
+
+      saveToStorage();
+      clearForm();
+      renderLeads();
+      if (currentView === 'simple') {
+        alert('Lead saved successfully.');
+      }
+    }
+
+    function editLead(id) {
+      const lead = leads.find(l => l.id === id);
+      if (!lead) return;
+      editingId = id;
+      document.getElementById('formTitle').textContent = 'Edit Lead';
+      document.getElementById('saveBtn').textContent = 'Update Lead';
+      setFormData(lead);
+      setView('simple');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteLead(id) {
+      if (!confirm('Delete this lead?')) return;
+      leads = leads.filter(l => l.id !== id);
+      if (editingId === id) clearForm();
+      saveToStorage();
+      renderLeads();
+    }
+
+    function deleteCurrentLead() {
+      if (!editingId) {
+        alert('Select a lead first by opening the dashboard and tapping Edit.');
+        return;
+      }
+      deleteLead(editingId);
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFilteredLeads() {
+      const term = document.getElementById('search').value.trim().toLowerCase();
+      const product = document.getElementById('filterProduct').value;
+      const sortBy = document.getElementById('sortBy').value;
+
+      let rows = [...leads].filter(l => {
+        const searchText = [
+          l.leadOwner, l.contactName, l.company, l.region, l.phone, l.email,
+          l.productInterest, l.notes
+        ].join(' ').toLowerCase();
+
+        return (!term || searchText.includes(term)) &&
+               (!product || l.productInterest === product);
+      });
+
+      rows.sort((a, b) => {
+        if (sortBy === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+        if (sortBy === 'store') return String(a.company || '').localeCompare(String(b.company || ''));
+        if (sortBy === 'owner') return String(a.leadOwner || '').localeCompare(String(b.leadOwner || ''));
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      return rows;
+    }
+
+    function renderStats() {
+      const total = leads.length;
+      const uniqueOwners = new Set(leads.map(l => l.leadOwner).filter(Boolean)).size;
+      const uniqueStores = new Set(leads.map(l => l.company).filter(Boolean)).size;
+      const uniqueProducts = new Set(leads.map(l => l.productInterest).filter(Boolean)).size;
+      const withEmail = leads.filter(l => l.email).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statOpen').textContent = uniqueOwners;
+      document.getElementById('statWon').textContent = uniqueStores;
+      document.getElementById('statDue').textContent = uniqueProducts;
+      document.getElementById('statConversion').textContent = (total ? Math.round((withEmail / total) * 100) : 0) + '%';
+    }
+
+    function renderLeads() {
+      const list = document.getElementById('leadList');
+      if (!list) return;
+      const rows = getFilteredLeads();
+      list.innerHTML = '';
+
+      if (!rows.length) {
+        list.innerHTML = '<div class="card empty">No leads found for the current search or filters.</div>';
+        renderStats();
+        return;
+      }
+
+      rows.forEach(l => {
+        const item = document.createElement('div');
+        item.className = 'lead-item';
+        item.innerHTML = `
+          <div class="lead-top">
+            <div>
+              <div class="lead-title">${escapeHtml(l.contactName || 'Unnamed Lead')}</div>
+              <div class="lead-company">${escapeHtml(l.company || 'No store name')}</div>
+            </div>
+            <div>
+              <span class="chip">${escapeHtml(l.productInterest || '-')}</span>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div><span>Lead Owner</span>${escapeHtml(l.leadOwner || '-')}</div>
+            <div><span>Location</span>${escapeHtml(l.region || '-')}</div>
+            <div><span>Phone</span>${escapeHtml(l.phone || '-')}</div>
+            <div><span>Email</span>${escapeHtml(l.email || '-')}</div>
+            <div><span>Created</span>${new Date(l.createdAt).toLocaleDateString()}</div>
+            <div><span>Updated</span>${new Date(l.updatedAt).toLocaleDateString()}</div>
+          </div>
+
+          <div style="margin-top:12px;font-size:0.88rem;line-height:1.45;">
+            <span style="display:block;color:var(--muted);font-size:0.76rem;margin-bottom:3px;">Comments or Notes</span>
+            ${escapeHtml(l.notes || '-')}
+          </div>
+
+          <div class="lead-actions">
+            <button class="btn-secondary" onclick="editLead('${l.id}')">Edit</button>
+            <button class="btn-danger" onclick="deleteLead('${l.id}')">Delete</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+
+      renderStats();
+    }
+
+    function resetFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('filterProduct').value = '';
+      document.getElementById('sortBy').value = 'newest';
+      renderLeads();
+    }
+
+    function setView(view) {
+      currentView = view;
+      const dashboardSection = document.getElementById('dashboardSection');
+      const pipelinePanel = document.getElementById('pipelinePanel');
+      const toggleBtn = document.getElementById('dashboardToggleBtn');
+
+      if (view === 'simple') {
+        dashboardSection.classList.add('hidden');
+        pipelinePanel.classList.add('hidden');
+        toggleBtn.textContent = 'Open Dashboard';
+      } else {
+        dashboardSection.classList.remove('hidden');
+        pipelinePanel.classList.remove('hidden');
+        toggleBtn.textContent = 'Close Dashboard';
+      }
+    }
+
+    function toggleDashboard() {
+      if (currentView === 'simple') {
+        setView('dashboard');
+      } else {
+        setView('simple');
+      }
+    }
+
+    function exportCSV() {
+      const headers = [
+        'Lead Owner','Contact Person','Store Name','Location','Phone Number','Email Address','Product Interest','Comments or Notes','Created At','Updated At'
+      ];
+
+      const rows = leads.map(l => [
+        l.leadOwner, l.contactName, l.company, l.region, l.phone, l.email,
+        l.productInterest, l.notes, l.createdAt, l.updatedAt
+      ]);
+
+      const csv = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SPAR_Leads_Simple.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const next = line[i + 1];
+        if (char === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += char;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) {
+          alert('CSV file appears to be empty.');
+          return;
+        }
+        const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (!cols.length || cols.every(v => !String(v).trim())) continue;
+          const row = Object.fromEntries(headers.map((h, idx) => [h, cols[idx] || '']));
+          imported.push({
+            id: uid(),
+            leadOwner: row['lead owner'] || '',
+            contactName: row['contact person'] || row['contact name'] || row['name'] || '',
+            company: row['store name'] || row['company'] || row['store'] || '',
+            region: row['location'] || row['region'] || '',
+            phone: row['phone number'] || row['phone'] || '',
+            email: row['email address'] || row['email'] || '',
+            productInterest: row['product interest'] || 'Q1 PC Scales',
+            notes: row['comments or notes'] || row['notes'] || '',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+        leads = [...imported, ...leads];
+        saveToStorage();
+        renderLeads();
+        alert(imported.length + ' leads imported successfully.');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function setupPWA() {
+      const manifest = {
+        name: 'SPAR Leads',
+        short_name: 'SPAR Leads',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#f4f7f9',
+        theme_color: '#e30613',
+        icons: [
+          { src: 'SparLogo.png', sizes: '192x192', type: 'image/png' },
+          { src: 'SparLogo.png', sizes: '512x512', type: 'image/png' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE = 'spar-leads-cache-simple-v1';
+          self.addEventListener('install', event => {
+            event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['./'])));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', event => {
+            event.respondWith(caches.match(event.request).then(response => response || fetch(event.request).catch(() => caches.match('./'))));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'text/javascript' });
+        const swURL = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swURL).catch(() => {});
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('installBanner').classList.remove('show');
+      } else {
+        alert('On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu and choose Install App or Add to Home Screen.');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    setupPWA();
+    loadFromStorage();
+    renderLeads();
+    clearForm();
+    setView('simple');
+  </script>
+</body>
+</html>
